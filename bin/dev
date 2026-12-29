@@ -1,0 +1,10 @@
+#!/bin/bash
+# dev — morning status and cleanup across every working copy.
+#
+# The launcher for git bash; dev.cmd is the same for cmd and PowerShell. All
+# of the command line, help included, is in .dev/cli.mjs: `dev -h` for usage.
+#
+# Requires: node, git, and svn for svn working copies.
+
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+exec node "$SCRIPT_DIR/.dev/cli.mjs" "$@"

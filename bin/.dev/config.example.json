@@ -1,0 +1,90 @@
+{
+  "_comment": [
+    "Copy to config.json, or write one with: dev config init --root D:\\,C:\\tools",
+    "",
+    "There is no list of working copies to maintain. `roots` names a few places",
+    "to scan; every git and svn checkout beneath them is discovered on each run",
+    "(~40ms for D:\\ and C:\\tools at depth 3), so a newly cloned repo appears --",
+    "and a newly nested one becomes protected -- with no edit here at all.",
+    "",
+    "  roots     directories to scan. A drive root is fine.",
+    "  depth     how deep to look. 3 is the default and finds nested checkouts",
+    "            such as D:\\src\\game\\bin\\assets. Higher costs more for little gain.",
+    "  skip      paths to leave out. Everything beneath one is skipped too.",
+    "            Manage with: dev config skip|unskip <name|path>",
+    "  overrides per-path exceptions, keyed by absolute path. All keys optional.",
+    "  locations escape hatch for a working copy outside every root.",
+    "  options.pathStyle  'windows' (D:\\src) or 'posix' (/d/src) in output.",
+    "            Set with: dev config path-style posix",
+    "",
+    "GIT MERGE TARGETS DO NOT BELONG HERE. They live in the repo itself, as",
+    "`git config dev.target <branch>` (or branch.<name>.dev-target for one",
+    "branch), so they travel with the checkout. Press t on a row in `dev status`,",
+    "or: dev config set-target <name|path> <branch|none|auto> [--this-branch]",
+    "`none` marks an integration line: no UNMERGED, no 'no target' note.",
+    "",
+    "  options.pollSeconds  how often the status view re-checks every row for",
+    "            changes made elsewhere (0 = never); .git/.svn are watched too.",
+    "",
+    "  options.columns  status columns shown, in order, between PATH and NOTES",
+    "            (always first and last). Unset = all. Press v in the status",
+    "            view, or: dev config columns hide URL / show URL / set ... / reset",
+    "",
+    "  options.mrCommand  for --mr: an argv array run in each git working copy,",
+    "            {branch} replaced, printing the branch's open MR number if any.",
+    "",
+    "  options.claudeCommand  what enter runs in the working copy, flags included,",
+    "            e.g. 'claude --continue'. No ';' in it.",
+    "",
+    "svn branches show no UNMERGED count unless given a target, which is stored",
+    "below: dev config set-target <name|path> ^/trunk"
+  ],
+
+  "roots": [
+    "D:\\",
+    "C:\\tools"
+  ],
+
+  "depth": 3,
+
+  "skip": [
+    "D:\\tmp"
+  ],
+
+  "overrides": {
+    "D:\\some-svn-feature-branch": {
+      "_note": "svn UNMERGED is opt-in: only a branch with a target gets a count (revisions committed since it was copied).",
+      "target": "^/trunk"
+    },
+    "D:\\hardware": {
+      "_note": "1.9 GB .git; a catch-up fetch can run for ~2 minutes.",
+      "timeoutSeconds": 240
+    },
+    "D:\\some-repo": {
+      "_note": "Every available key. keep = extra repo-relative paths `git clean` must never delete; nested working copies are protected already, so keep is for local state that is not its own checkout.",
+      "name": "friendlier-name",
+      "target": "^/branches/develop",
+      "keep": ["config/local.ini"],
+      "enabled": false,
+      "timeoutSeconds": 120
+    }
+  },
+
+  "locations": [
+    {
+      "_note": "Only needed for a working copy that lives outside every root.",
+      "path": "D:\\oneoff\\project",
+      "vcs": "git"
+    }
+  ],
+
+  "options": {
+    "concurrency": 16,
+    "timeoutSeconds": 60,
+    "fetchTtlMinutes": 10,
+    "pollSeconds": 10,
+    "pathStyle": "windows",
+    "claudeCommand": "claude",
+    "mrCommand": ["gh", "pr", "list", "--head", "{branch}", "--json", "number", "--jq", ".[].number"]
+  }
+}
